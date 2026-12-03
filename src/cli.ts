@@ -246,11 +246,12 @@ function renderRequests(events: readonly RequestEvent[]): string {
   ];
   for (const limit of summary.rateLimits) {
     lines.push(
-      `rate limit ${limit.resource}: ${limit.remaining} of ${limit.limit} left, ${limit.used} used`,
+      `rate limit ${limit.resource} (response headers): ${limit.remaining} of ${limit.limit} left, ` +
+        `${limit.used} used`,
     );
   }
   if (summary.total > 0 && summary.rateLimits.length === 0) {
-    lines.push("rate limit: not reported by GitHub");
+    lines.push("rate limit: no headers in the responses");
   }
   return lines.join("\n");
 }

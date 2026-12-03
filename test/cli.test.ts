@@ -269,7 +269,7 @@ describe("cli cache and request report", () => {
 
     expect(err).toEqual([
       "GitHub requests: 5 (0 answered 200 from the network, 5 revalidated with 304, 0 other)\n" +
-        "rate limit core: 55 of 60 left, 5 used",
+        "rate limit core (response headers): 55 of 60 left, 5 used",
     ]);
     expect(out.join()).not.toContain("GitHub requests");
     expect([...out, ...err].join()).not.toContain(token);
