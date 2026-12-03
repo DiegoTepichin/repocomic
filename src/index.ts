@@ -1,5 +1,20 @@
 export { type Battle, fight, type Round, type Winner } from "./battle.js";
-export { type Fetch, fetchRepoStats, type GitHubOptions, parseRepoRef } from "./github.js";
+export {
+  type CachedResponse,
+  DiskCache,
+  type ResponseCache,
+  resolveCacheDir,
+} from "./cache.js";
+export {
+  type Fetch,
+  fetchRepoStats,
+  type GitHubOptions,
+  parseRepoRef,
+  type RateLimit,
+  type RequestEvent,
+  type RequestSummary,
+  summarizeRequests,
+} from "./github.js";
 export { type Avatars, FORMATS, type FormatName } from "./layout.js";
 export {
   type BattleRenderOptions,

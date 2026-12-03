@@ -1,7 +1,14 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { Command, InvalidArgumentError, Option } from "commander";
 import { fight } from "./battle.js";
-import { type Fetch, fetchRepoStats } from "./github.js";
+import { DiskCache, resolveCacheDir } from "./cache.js";
+import {
+  type Fetch,
+  fetchRepoStats,
+  type GitHubOptions,
+  type RequestEvent,
+  summarizeRequests,
+} from "./github.js";
 import { type FormatName, isFormatName } from "./layout.js";
 import { renderBattlePng, renderBattleSvg, renderPng, renderSvg } from "./render.js";
 import { parseRepoStats, type RepoStats, StatsError } from "./stats.js";
@@ -22,6 +29,8 @@ interface Options {
   fromJson?: string;
   saveJson?: string;
   offline?: boolean;
+  cache: boolean;
+  showRequests?: boolean;
 }
 
 export async function main(argv: string[], io: CliIO = {}): Promise<number> {
@@ -40,8 +49,27 @@ export async function main(argv: string[], io: CliIO = {}): Promise<number> {
   }
   const [repo] = program.args;
   const options = program.opts<Options>();
+  const events: RequestEvent[] = [];
   try {
-    const stats = await loadStats(repo, options, env, io.fetch);
+    return await poster(repo, options, githubOptions(env, io.fetch, options, events), {
+      log,
+      error,
+      ...(io.fetch ? { fetch: io.fetch } : {}),
+    });
+  } finally {
+    if (options.showRequests) error(renderRequests(events));
+  }
+}
+
+async function poster(
+  repo: string | undefined,
+  options: Options,
+  github: GitHubOptions,
+  io: Pick<CliIO, "fetch"> & Required<Pick<CliIO, "log" | "error">>,
+): Promise<number> {
+  const { log, error } = io;
+  try {
+    const stats = await loadStats(repo, options, github);
     if (options.saveJson) {
       await writeFile(options.saveJson, `${JSON.stringify(stats, null, 2)}\n`);
       log(`saved stats to ${options.saveJson}`);
@@ -71,6 +99,8 @@ export async function main(argv: string[], io: CliIO = {}): Promise<number> {
 interface BattleOptions {
   output?: string;
   theme: ThemeName;
+  cache: boolean;
+  showRequests?: boolean;
 }
 
 type ResolvedIO = CliIO & Required<Pick<CliIO, "log" | "error" | "env">>;
@@ -87,9 +117,28 @@ async function battle(args: string[], io: ResolvedIO): Promise<number> {
   }
   const [first, second] = program.processedArgs as [string, string];
   const options = program.opts<BattleOptions>();
+  const events: RequestEvent[] = [];
   try {
-    const token = io.env.GITHUB_TOKEN ?? io.env.GH_TOKEN;
-    const github = { token, ...(io.fetch ? { fetch: io.fetch } : {}) };
+    return await versus(
+      first,
+      second,
+      options,
+      githubOptions(io.env, io.fetch, options, events),
+      io,
+    );
+  } finally {
+    if (options.showRequests) io.error(renderRequests(events));
+  }
+}
+
+async function versus(
+  first: string,
+  second: string,
+  options: BattleOptions,
+  github: GitHubOptions,
+  io: ResolvedIO,
+): Promise<number> {
+  try {
     const [a, b] = await Promise.all([
       fetchRepoStats(first, github),
       fetchRepoStats(second, github),
@@ -119,6 +168,8 @@ function buildBattleProgram(): Command {
     .argument("<repo-b>", "owner/repo or a github.com URL")
     .option("-o, --output <file>", "output file; .png (default) or .svg")
     .addOption(themeOption())
+    .option("--no-cache", "do not read or write the GitHub response cache")
+    .option("--show-requests", "print GitHub requests and rate limit left to stderr")
     .addHelpText("after", "\nSet GITHUB_TOKEN to raise the GitHub API rate limit.");
 }
 
@@ -146,6 +197,8 @@ function buildProgram(): Command {
     .option("--from-json <file>", "render saved stats instead of calling GitHub")
     .option("--save-json <file>", "also save the fetched stats as JSON")
     .option("--offline", "do not download contributor avatars")
+    .option("--no-cache", "do not read or write the GitHub response cache")
+    .option("--show-requests", "print GitHub requests and rate limit left to stderr")
     .addHelpText(
       "after",
       "\nSet GITHUB_TOKEN to raise the GitHub API rate limit.\nRun `repocomic battle --help` to compare two repositories.",
@@ -155,8 +208,7 @@ function buildProgram(): Command {
 async function loadStats(
   repo: string | undefined,
   options: Options,
-  env: Record<string, string | undefined>,
-  fetcher: Fetch | undefined,
+  github: GitHubOptions,
 ): Promise<RepoStats> {
   if (options.fromJson) {
     const text = await readFile(options.fromJson, "utf8");
@@ -168,10 +220,39 @@ async function loadStats(
     }
   }
   if (!repo) throw new StatsError("give a repository (owner/repo) or --from-json <file>");
-  return fetchRepoStats(repo, {
+  return fetchRepoStats(repo, github);
+}
+
+function githubOptions(
+  env: Record<string, string | undefined>,
+  fetcher: Fetch | undefined,
+  options: { cache: boolean },
+  events: RequestEvent[],
+): GitHubOptions {
+  const cacheDir = options.cache ? resolveCacheDir(env) : undefined;
+  return {
     token: env.GITHUB_TOKEN ?? env.GH_TOKEN,
     ...(fetcher ? { fetch: fetcher } : {}),
-  });
+    ...(cacheDir ? { cache: new DiskCache(cacheDir) } : {}),
+    onRequest: (event) => events.push(event),
+  };
+}
+
+function renderRequests(events: readonly RequestEvent[]): string {
+  const summary = summarizeRequests(events);
+  const lines = [
+    `GitHub requests: ${summary.total} (${summary.network} answered 200 from the network, ` +
+      `${summary.revalidated} revalidated with 304, ${summary.other} other)`,
+  ];
+  for (const limit of summary.rateLimits) {
+    lines.push(
+      `rate limit ${limit.resource}: ${limit.remaining} of ${limit.limit} left, ${limit.used} used`,
+    );
+  }
+  if (summary.total > 0 && summary.rateLimits.length === 0) {
+    lines.push("rate limit: not reported by GitHub");
+  }
+  return lines.join("\n");
 }
 
 function oneOf<T extends string>(guard: (value: string) => value is T): (value: string) => T {
