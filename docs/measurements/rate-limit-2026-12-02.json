@@ -1,0 +1,693 @@
+{
+  "measuredAt": "2026-12-03T01:55:50.484Z",
+  "repo": "octocat/Hello-World",
+  "repocomic": "1.1.0",
+  "node": "v26.5.0",
+  "method": "GET /rate_limit (core) before and after each step; units are the change in `used` and are null when the window reset in between. Runs share one fresh cache folder. Endpoint probes send one unconditional request, then the same request with If-None-Match set to its ETag.",
+  "modes": [
+    {
+      "mode": "anonymous",
+      "rateLimitEndpoint": {
+        "unitsUsedByTwoCalls": 0,
+        "samples": [
+          {
+            "limit": 60,
+            "remaining": 59,
+            "used": 1,
+            "reset": 1796266390
+          },
+          {
+            "limit": 60,
+            "remaining": 59,
+            "used": 1,
+            "reset": 1796266390
+          },
+          {
+            "limit": 60,
+            "remaining": 59,
+            "used": 1,
+            "reset": 1796266390
+          }
+        ]
+      },
+      "runs": [
+        {
+          "label": "empty cache",
+          "unitsUsed": 5,
+          "before": {
+            "limit": 60,
+            "remaining": 59,
+            "used": 1,
+            "reset": 1796266390
+          },
+          "after": {
+            "limit": 60,
+            "remaining": 54,
+            "used": 6,
+            "reset": 1796266390
+          },
+          "requests": {
+            "total": 5,
+            "network": 4,
+            "revalidated": 0,
+            "other": 1,
+            "rateLimits": [
+              {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 54,
+                "used": 6
+              }
+            ]
+          },
+          "events": [
+            {
+              "path": "/repos/octocat/Hello-World/languages",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 58,
+                "used": 2
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/releases/latest",
+              "status": 404,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 56,
+                "used": 4
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/contributors?per_page=12",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 54,
+                "used": 6
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 55,
+                "used": 5
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/stats/commit_activity",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 57,
+                "used": 3
+              }
+            }
+          ]
+        },
+        {
+          "label": "warm cache",
+          "unitsUsed": 5,
+          "before": {
+            "limit": 60,
+            "remaining": 54,
+            "used": 6,
+            "reset": 1796266390
+          },
+          "after": {
+            "limit": 60,
+            "remaining": 49,
+            "used": 11,
+            "reset": 1796266390
+          },
+          "requests": {
+            "total": 5,
+            "network": 0,
+            "revalidated": 4,
+            "other": 1,
+            "rateLimits": [
+              {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 49,
+                "used": 11
+              }
+            ]
+          },
+          "events": [
+            {
+              "path": "/repos/octocat/Hello-World/releases/latest",
+              "status": 404,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 53,
+                "used": 7
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/languages",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 52,
+                "used": 8
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/contributors?per_page=12",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 51,
+                "used": 9
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 49,
+                "used": 11
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/stats/commit_activity",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 50,
+                "used": 10
+              }
+            }
+          ]
+        },
+        {
+          "label": "warm cache",
+          "unitsUsed": 5,
+          "before": {
+            "limit": 60,
+            "remaining": 49,
+            "used": 11,
+            "reset": 1796266390
+          },
+          "after": {
+            "limit": 60,
+            "remaining": 44,
+            "used": 16,
+            "reset": 1796266390
+          },
+          "requests": {
+            "total": 5,
+            "network": 0,
+            "revalidated": 4,
+            "other": 1,
+            "rateLimits": [
+              {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 44,
+                "used": 16
+              }
+            ]
+          },
+          "events": [
+            {
+              "path": "/repos/octocat/Hello-World/releases/latest",
+              "status": 404,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 48,
+                "used": 12
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 46,
+                "used": 14
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/languages",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 47,
+                "used": 13
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/contributors?per_page=12",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 45,
+                "used": 15
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/stats/commit_activity",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 60,
+                "remaining": 44,
+                "used": 16
+              }
+            }
+          ]
+        }
+      ],
+      "endpoints": [
+        {
+          "path": "/",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 1
+          }
+        },
+        {
+          "path": "/languages",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 1
+          }
+        },
+        {
+          "path": "/contributors?per_page=12",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 1
+          }
+        },
+        {
+          "path": "/stats/commit_activity",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 1
+          }
+        },
+        {
+          "path": "/releases/latest",
+          "unconditional": {
+            "status": 404,
+            "attempts": 1,
+            "hasEtag": false,
+            "unitsUsed": 1
+          },
+          "conditional": null
+        }
+      ]
+    },
+    {
+      "mode": "token",
+      "rateLimitEndpoint": {
+        "unitsUsedByTwoCalls": 0,
+        "samples": [
+          {
+            "limit": 5000,
+            "remaining": 4969,
+            "used": 31,
+            "reset": 1796265970
+          },
+          {
+            "limit": 5000,
+            "remaining": 4969,
+            "used": 31,
+            "reset": 1796265970
+          },
+          {
+            "limit": 5000,
+            "remaining": 4969,
+            "used": 31,
+            "reset": 1796265970
+          }
+        ]
+      },
+      "runs": [
+        {
+          "label": "empty cache",
+          "unitsUsed": 4,
+          "before": {
+            "limit": 5000,
+            "remaining": 4969,
+            "used": 31,
+            "reset": 1796265970
+          },
+          "after": {
+            "limit": 5000,
+            "remaining": 4965,
+            "used": 35,
+            "reset": 1796265970
+          },
+          "requests": {
+            "total": 5,
+            "network": 4,
+            "revalidated": 0,
+            "other": 1,
+            "rateLimits": [
+              {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4965,
+                "used": 35
+              }
+            ]
+          },
+          "events": [
+            {
+              "path": "/repos/octocat/Hello-World/languages",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4967,
+                "used": 33
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/contributors?per_page=12",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4966,
+                "used": 34
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/stats/commit_activity",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4965,
+                "used": 35
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/releases/latest",
+              "status": 404,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4997,
+                "used": 3
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World",
+              "status": 200,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4968,
+                "used": 32
+              }
+            }
+          ]
+        },
+        {
+          "label": "warm cache",
+          "unitsUsed": 0,
+          "before": {
+            "limit": 5000,
+            "remaining": 4965,
+            "used": 35,
+            "reset": 1796265970
+          },
+          "after": {
+            "limit": 5000,
+            "remaining": 4965,
+            "used": 35,
+            "reset": 1796265970
+          },
+          "requests": {
+            "total": 5,
+            "network": 0,
+            "revalidated": 4,
+            "other": 1,
+            "rateLimits": [
+              {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4962,
+                "used": 38
+              }
+            ]
+          },
+          "events": [
+            {
+              "path": "/repos/octocat/Hello-World/languages",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4962,
+                "used": 38
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/contributors?per_page=12",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4963,
+                "used": 37
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/releases/latest",
+              "status": 404,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4996,
+                "used": 4
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4964,
+                "used": 36
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/stats/commit_activity",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4965,
+                "used": 35
+              }
+            }
+          ]
+        },
+        {
+          "label": "warm cache",
+          "unitsUsed": 0,
+          "before": {
+            "limit": 5000,
+            "remaining": 4965,
+            "used": 35,
+            "reset": 1796265970
+          },
+          "after": {
+            "limit": 5000,
+            "remaining": 4965,
+            "used": 35,
+            "reset": 1796265970
+          },
+          "requests": {
+            "total": 5,
+            "network": 0,
+            "revalidated": 4,
+            "other": 1,
+            "rateLimits": [
+              {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4962,
+                "used": 38
+              }
+            ]
+          },
+          "events": [
+            {
+              "path": "/repos/octocat/Hello-World/contributors?per_page=12",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4962,
+                "used": 38
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/releases/latest",
+              "status": 404,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4995,
+                "used": 5
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/languages",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4963,
+                "used": 37
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4964,
+                "used": 36
+              }
+            },
+            {
+              "path": "/repos/octocat/Hello-World/stats/commit_activity",
+              "status": 304,
+              "rateLimit": {
+                "resource": "core",
+                "limit": 5000,
+                "remaining": 4965,
+                "used": 35
+              }
+            }
+          ]
+        }
+      ],
+      "endpoints": [
+        {
+          "path": "/",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 0
+          }
+        },
+        {
+          "path": "/languages",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 0
+          }
+        },
+        {
+          "path": "/contributors?per_page=12",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 0
+          }
+        },
+        {
+          "path": "/stats/commit_activity",
+          "unconditional": {
+            "status": 200,
+            "attempts": 1,
+            "hasEtag": true,
+            "unitsUsed": 1
+          },
+          "conditional": {
+            "status": 304,
+            "attempts": 1,
+            "unitsUsed": 0
+          }
+        },
+        {
+          "path": "/releases/latest",
+          "unconditional": {
+            "status": 404,
+            "attempts": 1,
+            "hasEtag": false,
+            "unitsUsed": 0
+          },
+          "conditional": null
+        }
+      ]
+    }
+  ]
+}
