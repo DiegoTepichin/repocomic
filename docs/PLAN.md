@@ -16,6 +16,7 @@ owner/repo ──► github.ts ──► RepoStats ──► layout.ts ──►
 | Module | Responsibility |
 |---|---|
 | `stats.ts` | The `RepoStats` type and its validation when read from JSON. |
+| `cache.ts` | Disk cache of GitHub responses, revalidated with ETags; scoped per token hash. |
 | `github.ts` | Fetch repo, languages, contributors, weekly commit activity and latest release from the REST API; retries the 202 "stats are being computed" response. |
 | `themes.ts` | Colour themes (`classic`, `noir`, `pop`). |
 | `layout.ts` | Pure functions from `RepoStats` + theme + format to a Satori element tree. |
@@ -46,6 +47,10 @@ GitHub Action, web app, user posters (profile rather than repository), animated 
 ## After 1.0: battle
 
 `repocomic battle <a> <b>` compares two repositories on a versus poster. It widens the v1.0 scope; ideas it does not cover (more metrics, comparing people, an animated result) stay as GitHub issues. Scoring lives in `battle.ts` and the poster in `versus.ts`; the formula is documented in the README.
+
+## After 1.1: ETag cache
+
+Responses are cached on disk and revalidated with `If-None-Match`. The cache never stores the token, keeps each credential apart and fails silently. Whether a 304 saves rate limit is measured live, not assumed: `scripts/measure-rate-limit.mjs` writes the data to `docs/measurements/`.
 
 ## Milestones
 

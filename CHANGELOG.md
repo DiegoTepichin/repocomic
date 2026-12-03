@@ -2,6 +2,15 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- GitHub responses are cached on disk (`REPOCOMIC_CACHE_DIR`, else `$XDG_CACHE_HOME/repocomic`, else `~/.cache/repocomic`) and revalidated with `If-None-Match`; a 304 reuses the saved body. Only 200 responses with an ETag and a JSON body are stored, scoped by a hash of the token, never the token itself. Files are written atomically and, on macOS and Linux, readable only by their owner; a damaged or unwritable cache is ignored. `--no-cache` skips it.
+- `--show-requests` prints to stderr how many requests were answered 200, revalidated with 304 or otherwise, and the rate limit left according to GitHub's response headers.
+- Library API: `GitHubOptions.cache` and `onRequest`, `DiskCache`, `resolveCacheDir`, `summarizeRequests`.
+- `scripts/measure-rate-limit.mjs` measures the rate limit spent with an empty and a warm cache. The 2026-12-02 run is in `docs/measurements/`: with a token, a warm run cost 0 units instead of 4; without one, every 304 still cost a unit.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
@@ -31,5 +40,6 @@ First public release.
 - Library API: `fetchRepoStats`, `renderPng`, `renderSvg`.
 - Bundled Bangers and Comic Neue fonts (SIL OFL 1.1).
 
+[Unreleased]: https://github.com/DiegoTepichin/repocomic/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/DiegoTepichin/repocomic/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/DiegoTepichin/repocomic/releases/tag/v1.0.0

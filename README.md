@@ -49,6 +49,8 @@ repocomic vercel/satori -o poster.svg                    # SVG instead of PNG
 | `--save-json <file>` | | Also save the stats that were fetched. |
 | `--from-json <file>` | | Render saved stats without calling GitHub. |
 | `--offline` | | Do not download avatars; contributors get their initials. |
+| `--no-cache` | | Do not read or write the GitHub response cache. |
+| `--show-requests` | | Print to stderr how GitHub answered each request and the rate limit left. |
 
 ### Rate limits
 
@@ -59,6 +61,18 @@ export GITHUB_TOKEN=ghp_...          # GH_TOKEN works too
 ```
 
 A token with `repo` scope also lets you render private repositories.
+
+### Cache
+
+repocomic keeps GitHub's answers in `$REPOCOMIC_CACHE_DIR`, else `$XDG_CACHE_HOME/repocomic`, else `~/.cache/repocomic`. On the next run it asks GitHub whether each one changed (`If-None-Match`); an unchanged answer comes back as 304 and is read from the cache. `--no-cache` skips it.
+
+- Only successful answers with an ETag are kept. Statistics still being computed (202), missing releases and errors never are.
+- Answers fetched with a token are kept apart from other tokens and from runs without one. The token is never written, only a hash of it. On macOS and Linux, its files are readable only by you.
+- A damaged or unreadable cache is ignored and rebuilt; if the folder cannot be written, repocomic runs without it.
+
+Whether it saves rate limit depends on the token. In a [measurement on 2026-12-02](https://github.com/DiegoTepichin/repocomic/blob/main/docs/measurements/rate-limit-2026-12-02.md), a second run with a token cost 0 units instead of 4; without a token every 304 still cost one unit, so both runs cost 5.
+
+`--show-requests` prints how many requests GitHub answered with 200, how many it revalidated with 304, and the rate limit left according to its response headers. Those headers counted authenticated 304s that `GET /rate_limit` did not, so after a warm run with a token the number left can be lower than what was really charged.
 
 ## What is on the poster
 
@@ -108,12 +122,29 @@ await writeFile("satori.png", await renderPng(stats, { theme: "pop", format: "ca
 
 `renderSvg` returns the SVG string. `fight(a, b)` scores two `RepoStats`, and `renderBattlePng` / `renderBattleSvg` draw the result. `fetchRepoStats` accepts a custom `fetch`, which is how the tests run offline.
 
+To keep responses between runs and see what each run asked GitHub for:
+
+```ts
+import { DiskCache, fetchRepoStats, summarizeRequests } from "repocomic";
+
+const events = [];
+const stats = await fetchRepoStats("vercel/satori", {
+  token: process.env.GITHUB_TOKEN,
+  cache: new DiskCache(".repocomic-cache"),
+  onRequest: (event) => events.push(event),
+});
+console.log(summarizeRequests(events)); // { total, network, revalidated, other, rateLimits }
+```
+
+The library does not cache unless you pass `cache`.
+
 ## Development
 
 ```bash
 npm ci
 npm run lint && npm run typecheck && npm test
 npm run build && node dist/bin.js vercel/satori
+GITHUB_TOKEN=$(gh auth token) node scripts/measure-rate-limit.mjs octocat/Hello-World out.json
 ```
 
 Tests use recorded GitHub API responses in `test/fixtures/`, never the network. See [CONTRIBUTING.md](https://github.com/DiegoTepichin/repocomic/blob/main/CONTRIBUTING.md).
