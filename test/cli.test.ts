@@ -1,9 +1,9 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { main } from "../src/cli.js";
-import { recordedFetch } from "./helpers.js";
+import { etagFetch, recordedFetch, type SeenRequest } from "./helpers.js";
 
 let dir: string;
 let out: string[];
@@ -222,5 +222,89 @@ describe("cli failures", () => {
     writeFileSync(json, JSON.stringify(valid));
 
     expect(await run(["--from-json", json, "--offline", "-o", join(dir, "x.svg")])).toBe(0);
+  });
+});
+
+describe("cli cache and request report", () => {
+  const token = "ghp_cliTokenThatMustNotBePrinted0003";
+
+  function cached(args: string[], fetcher: ReturnType<typeof etagFetch>, extraEnv = {}) {
+    return main(["vercel/satori", "-o", join(dir, "p.svg"), "--offline", ...args], {
+      fetch: fetcher,
+      env: { REPOCOMIC_CACHE_DIR: join(dir, "cache"), ...extraEnv },
+      log: (m) => out.push(m),
+      error: (m) => err.push(m),
+    });
+  }
+
+  it("caches by default and revalidates on the next run without changing the output", async () => {
+    const seen: SeenRequest[] = [];
+    const fetcher = etagFetch("large", seen);
+
+    expect(await cached([], fetcher)).toBe(0);
+    expect(await cached([], fetcher)).toBe(0);
+
+    expect(out).toEqual([`wrote ${join(dir, "p.svg")}`, `wrote ${join(dir, "p.svg")}`]);
+    expect(err).toEqual([]);
+    expect(seen.slice(5).every((request) => request.ifNoneMatch !== undefined)).toBe(true);
+  });
+
+  it("skips the cache with --no-cache", async () => {
+    const seen: SeenRequest[] = [];
+    const fetcher = etagFetch("large", seen);
+
+    await cached(["--no-cache"], fetcher);
+    await cached(["--no-cache"], fetcher);
+
+    expect(existsSync(join(dir, "cache"))).toBe(false);
+    expect(seen.every((request) => request.ifNoneMatch === undefined)).toBe(true);
+  });
+
+  it("prints the requests and the limit left with --show-requests, on stderr only", async () => {
+    const fetcher = etagFetch("large");
+    await cached(["--show-requests"], fetcher, { GITHUB_TOKEN: token });
+    err.length = 0;
+
+    expect(await cached(["--show-requests"], fetcher, { GITHUB_TOKEN: token })).toBe(0);
+
+    expect(err).toEqual([
+      "GitHub requests: 5 (0 answered 200 from the network, 5 revalidated with 304, 0 other)\n" +
+        "rate limit core (response headers): 55 of 60 left, 5 used",
+    ]);
+    expect(out.join()).not.toContain("GitHub requests");
+    expect([...out, ...err].join()).not.toContain(token);
+  });
+
+  it("reports the requests of a run that failed", async () => {
+    const limited = new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0" } });
+
+    expect(
+      await cached(["--show-requests"], etagFetch("large", [], { "/languages": limited })),
+    ).toBe(1);
+
+    expect(err[0]).toMatch(/rate limit reached/);
+    expect(err[1]).toMatch(
+      /^GitHub requests: \d+ \(\d+ answered 200 from the network, 0 revalidated with 304, 1 other\)/,
+    );
+  });
+
+  it("caches and reports battles too", async () => {
+    const fetcher = etagFetch("large");
+    const args = ["battle", "vercel/satori", "vercel/satori", "-o", join(dir, "b.svg")];
+    const io = {
+      fetch: fetcher,
+      env: { REPOCOMIC_CACHE_DIR: join(dir, "cache") },
+      log: (m: string) => out.push(m),
+      error: (m: string) => err.push(m),
+    };
+
+    await main(args, io);
+    err.length = 0;
+    expect(await main([...args, "--show-requests"], io)).toBe(0);
+
+    expect(err[0]).toMatch(
+      /^GitHub requests: 10 \(0 answered 200 from the network, 10 revalidated/,
+    );
+    expect(readdirSync(join(dir, "cache", "anonymous"))).toHaveLength(5);
   });
 });
